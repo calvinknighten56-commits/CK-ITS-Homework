@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Perceptron L vs T</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 60px);
+      gap: 10px;
+      justify-content: center;
+      margin: 20px;
+    }
+
+    .cell {
+      width: 60px;
+      height: 60px;
+      background: lightgray;
+      border: 2px solid black;
+      cursor: pointer;
+    }
+
+    .active {
+      background: black;
+    }
+
+    button {
+      margin: 5px;
+      padding: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>Draw L or T</h2>
+
+<div id="grid" class="grid"></div>
+
+<br>
+
+<button onclick="clearGrid()">Clear</button>
+<button onclick="addSample(0)">Add as L</button>
+<button onclick="addSample(1)">Add as T</button>
+<button onclick="train()">Train</button>
+<button onclick="predict()">Predict</button>
+
+<h3>Samples: <span id="count">0</span></h3>
+<h3>Prediction: <span id="result">-</span></h3>
+
+<script>
+  const grid = document.getElementById("grid");
+
+  let dataset = [];
+
+  let weights = Array(16).fill(0);
+  let bias = 0;
+  let learning_rate = 0.1;
+
+  // create grid
+  for (let i = 0; i < 16; i++) {
+    let cell = document.createElement("div");
+    cell.classList.add("cell");
+
+    cell.addEventListener("click", function () {
+      cell.classList.toggle("active");
+    });
+
+    grid.appendChild(cell);
+  }
+
+  // get inputs
+  function getInputs() {
+    let cells = document.querySelectorAll(".cell");
+    let inputs = [];
+
+    cells.forEach(cell => {
+      inputs.push(cell.classList.contains("active") ? 1 : 0);
+    });
+
+    return inputs;
+  }
+
+  // clear grid
+  function clearGrid() {
+    document.querySelectorAll(".cell").forEach(cell => {
+      cell.classList.remove("active");
+    });
+  }
+
+  // add sample
+  function addSample(label) {
+    let inputs = getInputs();
+    dataset.push({ inputs: inputs, label: label });
+
+    document.getElementById("count").innerText = dataset.length;
+
+    clearGrid();
+  }
+
+  // dot product
+  function dot(a, b) {
+    let sum = 0;
+    for (let i = 0; i < a.length; i++) {
+      sum += a[i] * b[i];
+    }
+    return sum;
+  }
+
+  // activation
+  function activation(z) {
+    return z >= 0 ? 1 : 0;
+  }
+
+  // train perceptron
+  function train() {
+    if (dataset.length < 100) {
+      alert("Need at least 100 samples!");
+      return;
+    }
+
+    for (let epoch = 0; epoch < 100; epoch++) {
+      dataset.forEach(sample => {
+        let x = sample.inputs;
+        let y = sample.label;
+
+        let z = dot(x, weights) + bias;
+        let y_pred = activation(z);
+
+        let update = learning_rate * (y_pred - y);
+
+        for (let i = 0; i < weights.length; i++) {
+          weights[i] -= update * x[i];
+        }
+
+        bias -= update;
+      });
+    }
+
+    alert("Training complete!");
+  }
+
+  // predict
+  function predict() {
+    let inputs = getInputs();
+
+    let z = dot(inputs, weights) + bias;
+    let y_pred = activation(z);
+
+    document.getElementById("result").innerText = y_pred === 1 ? "T" : "L";
+  }
+
+</script>
+
+</body>
+</html>
